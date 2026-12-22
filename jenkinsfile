@@ -1,0 +1,55 @@
+
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Downloading source code from GitHub'
+                checkout scm
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo 'Checking Python application syntax'
+                bat 'python --version'
+                bat 'python -m py_compile app.py'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Executing automated unit tests'
+                bat 'python -m unittest app -v'
+            }
+        }
+
+        stage('Run Application') {
+            steps {
+                echo 'Running Student Calculator Application'
+                bat 'python app.py'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo '================================'
+            echo 'CI Pipeline completed successfully'
+            echo '================================'
+        }
+
+        failure {
+            echo '================================'
+            echo 'CI Pipeline failed'
+            echo 'Please check the console output'
+            echo '================================'
+        }
+
+        always {
+            echo 'Jenkins pipeline execution finished'
+        }
+    }
+}
